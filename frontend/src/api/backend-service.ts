@@ -85,3 +85,31 @@ export async function loadReportSummary(reportId: number): Promise<any> {
   if (!response.ok) throw new Error('报告汇总加载失败')
   return await response.json()
 }
+
+// --- 装备配备交接 API ---
+
+export async function loadKitOverview(): Promise<any> {
+  const response = await request('/api/equipment-handovers')
+  if (!response.ok) throw new Error('套件保管清单读取失败')
+  return await response.json()
+}
+
+export async function loadHandover(handoverCode: string): Promise<any> {
+  const response = await request(`/api/equipment-handovers/${encodeURIComponent(handoverCode)}`)
+  if (!response.ok) throw new Error('交接记录读取失败')
+  return await response.json()
+}
+
+export async function loadRouteReadiness(routeCode: string): Promise<any> {
+  const response = await request(`/api/equipment-handovers/route/${encodeURIComponent(routeCode)}`)
+  if (!response.ok) throw new Error('路线齐装核对失败')
+  return await response.json()
+}
+
+export async function runHandoverAction(payload: Record<string, unknown>): Promise<any> {
+  const response = await request('/api/equipment-handovers/actions', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return await response.json()
+}

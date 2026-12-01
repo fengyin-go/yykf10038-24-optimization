@@ -18,6 +18,8 @@ export type ModuleMeta = {
   actions: string[]
   actionTargets: Record<string, string>
   metrics: string[]
+  /** 只读的派生列，由后端随记录返回；不参与登记表单。 */
+  extraColumns?: string[]
 }
 
 export type PageResult = {

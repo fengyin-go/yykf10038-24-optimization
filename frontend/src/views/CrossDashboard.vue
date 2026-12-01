@@ -89,6 +89,43 @@
         </table>
       </section>
 
+      <!-- 装备出库-巡护出发 -->
+      <section class="cross-section" v-if="dashboard.route_equipment_readiness?.length">
+        <h3>装备套件 → 巡护出发 齐装核对</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>巡护路线</th>
+              <th>套件</th>
+              <th>出库回执</th>
+              <th>是否齐装</th>
+              <th>能否出发</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="route in dashboard.route_equipment_readiness" :key="route.route_id">
+              <td>{{ route.route_name }}</td>
+              <td>
+                <span v-for="kit in route.kits" :key="kit.kit_code">
+                  {{ kit.kit_code }}<br />
+                </span>
+              </td>
+              <td>
+                <span v-for="kit in route.kits" :key="kit.kit_code">
+                  {{ kit.receipt_code || '未出库' }}<br />
+                </span>
+              </td>
+              <td>
+                <span v-for="kit in route.kits" :key="kit.kit_code">
+                  {{ kit.complete ? '齐装' : `缺${kit.missing_parts.join('、') || '整套'}` }}<br />
+                </span>
+              </td>
+              <td>{{ route.can_depart ? '可出发' : '不可出发' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
       <!-- 相机产出 -->
       <section class="cross-section">
         <h3>红外相机 → 物种观测 数据产出</h3>

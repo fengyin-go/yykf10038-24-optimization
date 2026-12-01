@@ -100,6 +100,7 @@ export const MODULES: ModuleMeta[] = [
     actions: ["审批配备", "维修送检", "报废处理"],
     actionTargets: {"审批配备": "已配备", "维修送检": "草稿", "报废处理": "已报废"},
     metrics: ["装备总数", "待审批装备", "已配备装备"],
+    extraColumns: ["当前保管人", "套件编号", "已签领部件", "出库回执"],
   },
   {
     key: "training",

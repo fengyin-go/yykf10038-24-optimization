@@ -233,11 +233,39 @@ def cross_dashboard() -> dict[str, Any]:
             "camera_status": cam.get("status"),
             "has_yielded_observation": yielded is not None,
         })
-    
+
+    # 巡护路线 → 装备套件出库回执（出发前核对是否实际齐装）
+    kit_rows = store.domain_rows("equipment_kits")
+    receipt_rows = store.domain_rows("equipment_receipts")
+    receipt_by_code = {row.get("receipt_code"): row for row in receipt_rows}
+    route_equipment_readiness: list[dict[str, Any]] = []
+    for route in route_rows:
+        linked_kits = [
+            kit for kit in kit_rows
+            if kit.get("patrol_route_id") == route.get("id")
+            or kit.get("route_code") == f"ROUTE-{'A' if route.get('id') == 1 else 'B'}"
+        ]
+        kits = []
+        for kit in linked_kits:
+            receipt = receipt_by_code.get(kit.get("active_receipt_code"))
+            kits.append({
+                "kit_code": kit.get("kit_code"),
+                "receipt_code": receipt.get("receipt_code") if receipt else None,
+                "complete": bool(receipt and receipt.get("complete")),
+                "missing_parts": list(receipt.get("missing_parts", [])) if receipt else [],
+            })
+        route_equipment_readiness.append({
+            "route_id": route.get("id"),
+            "route_name": route.get("路线名称"),
+            "kits": kits,
+            "can_depart": any(kit["complete"] for kit in kits),
+        })
+
     return {
         "route_obs_density": sorted(
             route_obs_density, key=lambda x: x["linked_observations"], reverse=True
         ),
+        "route_equipment_readiness": route_equipment_readiness,
         "habitat_coverage": {
             "total_habitat_records": len(habitat_rows),
             "observation_driven": obs_driven_habitat,

@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.seed import SEED_ROWS
+from app.seed_equipment import seed_domain_rows
 
 
 class Store:
@@ -15,12 +16,24 @@ class Store:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
+        # 领域附表（套件、交接、签领流水、出库回执等）单独存放：
+        # 它们不是业务模块，不参与 /api/overview 的 20 个模块统计。
+        self._domain_tables: dict[str, list[dict[str, Any]]] = seed_domain_rows()
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])
+
+    def domain_rows(self, table: str) -> list[dict[str, Any]]:
+        """领域附表：只被装备配备交接等具体业务使用，不计入模块清单。"""
+        return self._domain_tables.setdefault(table, [])
+
+    def reset_domain_tables(self) -> None:
+        """测试或演示重置领域附表，不改动 20 个业务模块的种子数据。"""
+        self._domain_tables.clear()
+        self._domain_tables.update(seed_domain_rows())
 
     def find(self, module: str, entry_id: int) -> dict[str, Any] | None:
         for row in self.rows(module):
